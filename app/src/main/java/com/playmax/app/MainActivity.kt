@@ -1,6 +1,8 @@
 package com.playmax.app
 
 import android.os.Bundle
+import android.content.Intent
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -32,7 +34,7 @@ private val Panel = Color(0xFF171717)
 private val Accent = Color(0xFFE50914)
 private val Muted = Color(0xFFAAAAAA)
 
-data class Movie(val title: String, val year: String, val genre: String, val poster: String, val backdrop: String)
+data class Movie(val title: String, val year: String, val genre: String, val poster: String, val backdrop: String, val streamUrl: String = "")
 
 private val featured = Movie(
     "THE LAST FRONTIER", "2026", "Action • Thriller",
@@ -58,6 +60,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PlayMaxApp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val host = context as? MainActivity
     var selectedTab by remember { mutableStateOf("Home") }
     var selectedMovie by remember { mutableStateOf<Movie?>(null) }
 
@@ -67,7 +71,10 @@ fun PlayMaxApp() {
     )) {
         Surface(Modifier.fillMaxSize(), color = AppBg) {
             if (selectedMovie != null) {
-                MovieDetails(selectedMovie!!, onBack = { selectedMovie = null })
+                MovieDetails(selectedMovie!!, onBack = { selectedMovie = null }, onPlay = { movie ->
+                    if (movie.streamUrl.isBlank()) Toast.makeText(context, "ఈ మూవీకి Direct Video URL ఇంకా జోడించలేదు", Toast.LENGTH_LONG).show()
+                    else host?.startActivity(Intent(context, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_URL, movie.streamUrl).putExtra(PlayerActivity.EXTRA_TITLE, movie.title))
+                })
             } else {
                 Box(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize()) {
@@ -206,7 +213,7 @@ private fun MovieRow(title: String, list: List<Movie>, onMovie: (Movie) -> Unit)
 }
 
 @Composable
-private fun MovieDetails(movie: Movie, onBack: () -> Unit) {
+private fun MovieDetails(movie: Movie, onBack: () -> Unit, onPlay: (Movie) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).background(AppBg)) {
         Box(Modifier.fillMaxWidth().height(330.dp)) {
             AsyncImage(movie.poster, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -219,7 +226,7 @@ private fun MovieDetails(movie: Movie, onBack: () -> Unit) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${movie.year}  •  ${movie.genre}  •  U/A", color = Muted, fontSize = 13.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = { }, colors = ButtonDefaults.buttonColors(containerColor = Accent), modifier = Modifier.weight(1f)) {
+                Button(onClick = { onPlay(movie) }, colors = ButtonDefaults.buttonColors(containerColor = Accent), modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.PlayArrow, null); Text("Play")
                 }
                 OutlinedButton(onClick = { }, modifier = Modifier.weight(1f)) {
