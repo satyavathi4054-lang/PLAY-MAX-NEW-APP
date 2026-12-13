@@ -34,7 +34,16 @@ private val Panel = Color(0xFF171717)
 private val Accent = Color(0xFFE50914)
 private val Muted = Color(0xFFAAAAAA)
 
-data class Movie(val title: String, val year: String, val genre: String, val poster: String, val backdrop: String, val streamUrl: String = "", val description: String = "")
+data class Movie(
+    val title: String, val year: String, val genre: String, val poster: String, val backdrop: String,
+    val streamUrl: String = "", val description: String = "",
+    val tmdbId: String = "", val rating: String = "", val certification: String = "",
+    val runtime: String = "", val director: String = "", val cast: List<String> = emptyList(),
+    val audioLanguages: List<String> = emptyList(), val subtitleLanguages: List<String> = emptyList(),
+    val streamQualityUrls: Map<String, String> = emptyMap(),
+    val downloadQualityUrls: Map<String, String> = emptyMap(), val trailerUrl: String = "",
+    val isSeries: Boolean = false
+)
 
 private val featured = Movie(
     "THE LAST FRONTIER", "2026", "Action • Thriller",
@@ -243,10 +252,31 @@ private fun MovieDetails(movie: Movie, onBack: () -> Unit, onPlay: (Movie) -> Un
             }
             Text("Overview", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(movie.description.ifBlank { "A gripping cinematic experience filled with suspense, emotion and unforgettable moments." }, color = Color.LightGray, fontSize = 14.sp, lineHeight = 21.sp)
+            if (movie.director.isNotBlank()) {
+                Text("Director", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(movie.director, color = Muted, fontSize = 13.sp)
+            }
+            if (movie.cast.isNotEmpty()) {
+                Text("Cast", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(movie.cast.joinToString("  •  "), color = Muted, fontSize = 13.sp)
+            }
             Text("Audio Languages", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("Telugu  •  Tamil  •  Hindi  •  English", color = Muted, fontSize = 13.sp)
-            Text("Video Quality", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("1080p  •  720p  •  480p", color = Muted, fontSize = 13.sp)
+            Text(movie.audioLanguages.ifEmpty { listOf("Not added") }.joinToString("  •  "), color = Muted, fontSize = 13.sp)
+            if (movie.subtitleLanguages.isNotEmpty()) {
+                Text("Subtitles", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(movie.subtitleLanguages.joinToString("  •  "), color = Muted, fontSize = 13.sp)
+            }
+            if (movie.streamQualityUrls.isNotEmpty()) {
+                Text("Streaming Quality", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(movie.streamQualityUrls.keys.joinToString("  •  "), color = Muted, fontSize = 13.sp)
+            }
+            if (movie.downloadQualityUrls.isNotEmpty()) {
+                Text("Download Quality", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(movie.downloadQualityUrls.keys.joinToString("  •  "), color = Muted, fontSize = 13.sp)
+            }
+            if (movie.trailerUrl.isNotBlank()) {
+                Text("Trailer available", color = Muted, fontSize = 12.sp)
+            }
         }
     }
 }
