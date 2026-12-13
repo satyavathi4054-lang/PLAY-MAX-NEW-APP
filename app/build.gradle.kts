@@ -38,7 +38,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-    implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
 
     // Video engine selected for the project; player screen integration is the next milestone.
