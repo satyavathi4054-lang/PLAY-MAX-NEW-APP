@@ -39,6 +39,8 @@ dependencies {
     // Video engine selected for the project; player screen integration is the next milestone.
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-ui:1.11.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.core:core-ktx:1.16.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
