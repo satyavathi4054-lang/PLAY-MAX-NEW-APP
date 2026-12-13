@@ -34,7 +34,7 @@ private val Panel = Color(0xFF171717)
 private val Accent = Color(0xFFE50914)
 private val Muted = Color(0xFFAAAAAA)
 
-data class Movie(val title: String, val year: String, val genre: String, val poster: String, val backdrop: String, val streamUrl: String = "")
+data class Movie(val title: String, val year: String, val genre: String, val poster: String, val backdrop: String, val streamUrl: String = "", val description: String = "")
 
 private val featured = Movie(
     "THE LAST FRONTIER", "2026", "Action • Thriller",
@@ -54,16 +54,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
-        setContent { PlayMaxApp() }
+        FirebaseCatalog.load { items, error ->
+            remoteMovies = items
+            catalogueError = error
+        }
+        setContent { PlayMaxApp(remoteMovies, catalogueError) }
     }
 }
 
 @Composable
-fun PlayMaxApp() {
+fun PlayMaxApp(remoteMovies: List<Movie> = emptyList(), catalogueError: String? = null) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val host = context as? MainActivity
     var selectedTab by remember { mutableStateOf("Home") }
     var selectedMovie by remember { mutableStateOf<Movie?>(null) }
+    val displayMovies = if (remoteMovies.isNotEmpty()) remoteMovies else movies
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = AppBg, surface = Panel, primary = Accent,
@@ -80,8 +85,8 @@ fun PlayMaxApp() {
                     Column(Modifier.fillMaxSize()) {
                         TopBar()
                         when (selectedTab) {
-                            "Home" -> HomeScreen(onMovie = { selectedMovie = it })
-                            "Search" -> SearchScreen(onMovie = { selectedMovie = it })
+                            "Home" -> HomeScreen(displayMovies, catalogueError, onMovie = { selectedMovie = it })
+                            "Search" -> SearchScreen(displayMovies, onMovie = { selectedMovie = it })
                             "My List" -> SimpleScreen("My List", "Your saved movies will appear here.")
                             else -> SimpleScreen("Profile", "Manage your PLAY MAX profile and settings.")
                         }
@@ -142,7 +147,7 @@ private fun TopBar() {
 }
 
 @Composable
-private fun HomeScreen(onMovie: (Movie) -> Unit) {
+private fun HomeScreen(catalogue: List<Movie>, catalogueError: String?, onMovie: (Movie) -> Unit) {
     Column(Modifier.fillMaxSize().padding(bottom = 78.dp).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().height(440.dp)) {
             AsyncImage(
@@ -171,10 +176,13 @@ private fun HomeScreen(onMovie: (Movie) -> Unit) {
             }
         }
         CategoryChips()
-        MovieRow("Trending Now", movies, onMovie)
-        MovieRow("Popular on PLAY MAX", movies.reversed(), onMovie)
-        MovieRow("New Releases", movies, onMovie)
-        MovieRow("Continue Watching", movies.take(3), onMovie)
+        if (catalogue.isEmpty()) {
+            Text(catalogueError ?: "Firebase catalogue is not available yet.", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = Muted, fontSize = 12.sp)
+        }
+        MovieRow("Trending Now", catalogue, onMovie)
+        MovieRow("Popular on PLAY MAX", catalogue.reversed(), onMovie)
+        MovieRow("New Releases", catalogue, onMovie)
+        MovieRow("Continue Watching", catalogue.take(3), onMovie)
         Spacer(Modifier.height(20.dp))
     }
 }
@@ -234,7 +242,7 @@ private fun MovieDetails(movie: Movie, onBack: () -> Unit, onPlay: (Movie) -> Un
                 }
             }
             Text("Overview", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("A gripping cinematic experience filled with suspense, emotion and unforgettable moments.", color = Color.LightGray, fontSize = 14.sp, lineHeight = 21.sp)
+            Text(movie.description.ifBlank { "A gripping cinematic experience filled with suspense, emotion and unforgettable moments." }, color = Color.LightGray, fontSize = 14.sp, lineHeight = 21.sp)
             Text("Audio Languages", color = Color.White, fontWeight = FontWeight.Bold)
             Text("Telugu  •  Tamil  •  Hindi  •  English", color = Muted, fontSize = 13.sp)
             Text("Video Quality", color = Color.White, fontWeight = FontWeight.Bold)
@@ -244,7 +252,7 @@ private fun MovieDetails(movie: Movie, onBack: () -> Unit, onPlay: (Movie) -> Un
 }
 
 @Composable
-private fun SearchScreen(onMovie: (Movie) -> Unit) {
+private fun SearchScreen(catalogue: List<Movie>, onMovie: (Movie) -> Unit) {
     var query by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 80.dp)) {
         OutlinedTextField(
@@ -260,7 +268,7 @@ private fun SearchScreen(onMovie: (Movie) -> Unit) {
         Text("Discover Movies", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(movies.filter { query.isBlank() || it.title.contains(query, true) }) { movie ->
+            items(catalogue.filter { query.isBlank() || it.title.contains(query, true) }) { movie ->
                 Column(Modifier.width(116.dp).clickable { onMovie(movie) }) {
                     AsyncImage(movie.poster, null, Modifier.fillMaxWidth().height(164.dp).clip(RoundedCornerShape(7.dp)), contentScale = ContentScale.Crop)
                     Text(movie.title, color = Color.White, fontSize = 12.sp)

@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "522414568243",
+    "project_id": "play-max-admin",
+    "storage_bucket": "play-max-admin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522414568243:android:3df4786b5b44c8e0e78446",
+        "android_client_info": {
+          "package_name": "com.playmax.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtyQs1kADVrLgzTiPwSGsVjcsgKH9vwp0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522414568243:android:a793b31c0000ccf9e78446",
+        "android_client_info": {
+          "package_name": "com.playmax.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtyQs1kADVrLgzTiPwSGsVjcsgKH9vwp0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522414568243:android:8c514a60e248d4c0e78446",
+        "android_client_info": {
+          "package_name": "com.playmax.movies"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtyQs1kADVrLgzTiPwSGsVjcsgKH9vwp0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
