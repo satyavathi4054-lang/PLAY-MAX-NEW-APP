@@ -80,7 +80,7 @@ fun PlayMaxApp(remoteMovies: List<Movie> = emptyList(), catalogueError: String? 
                     Column(Modifier.fillMaxSize()) {
                         TopBar()
                         when (selectedTab) {
-                            "Home" -> HomeScreen(displayMovies, onMovie = { selectedMovie = it })
+                            "Home" -> HomeScreen(displayMovies, catalogueError, onMovie = { selectedMovie = it })
                             "Search" -> SearchScreen(displayMovies, onMovie = { selectedMovie = it })
                             "My List" -> SimpleScreen("My List", "Your saved movies will appear here.")
                             else -> SimpleScreen("Profile", "Manage your PLAY MAX profile and settings.")
@@ -142,7 +142,7 @@ private fun TopBar() {
 }
 
 @Composable
-private fun HomeScreen(catalogue: List<Movie>, onMovie: (Movie) -> Unit) {
+private fun HomeScreen(catalogue: List<Movie>, catalogueError: String?, onMovie: (Movie) -> Unit) {
     Column(Modifier.fillMaxSize().padding(bottom = 78.dp).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().height(440.dp)) {
             AsyncImage(
@@ -171,10 +171,13 @@ private fun HomeScreen(catalogue: List<Movie>, onMovie: (Movie) -> Unit) {
             }
         }
         CategoryChips()
-        MovieRow("Trending Now", movies, onMovie)
-        MovieRow("Popular on PLAY MAX", movies.reversed(), onMovie)
-        MovieRow("New Releases", movies, onMovie)
-        MovieRow("Continue Watching", movies.take(3), onMovie)
+        if (catalogue.isEmpty()) {
+            Text(catalogueError ?: "Firebase catalogue is not available yet.", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = Muted, fontSize = 12.sp)
+        }
+        MovieRow("Trending Now", catalogue, onMovie)
+        MovieRow("Popular on PLAY MAX", catalogue.reversed(), onMovie)
+        MovieRow("New Releases", catalogue, onMovie)
+        MovieRow("Continue Watching", catalogue.take(3), onMovie)
         Spacer(Modifier.height(20.dp))
     }
 }
