@@ -1,21 +1,18 @@
 package com.playmax.app
 
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
 /**
  * Reads the same Firestore collection written by PLAY-MAX-ADMIN-NEW.
- * The consumer app uses anonymous Firebase Auth so Firestore rules can allow
- * authenticated catalogue reads without exposing Admin credentials.
+ * Firestore rules currently allow public reads for /content, so no user sign-in
+ * is required for the consumer catalogue. Admin writes remain restricted by rules.
  */
 object FirebaseCatalog {
     fun load(onResult: (List<Movie>, String?) -> Unit) {
-        val auth = FirebaseAuth.getInstance()
         val db = FirebaseFirestore.getInstance()
 
-        fun readCatalogue() {
-            db.collection("content").get()
-                .addOnSuccessListener { snapshot ->
+        db.collection("content").get()
+            .addOnSuccessListener { snapshot ->
                     val items = snapshot.documents.mapNotNull { doc ->
                         val data = doc.data ?: return@mapNotNull null
                         val title = (data["title"] as? String)
@@ -58,20 +55,8 @@ object FirebaseCatalog {
                     }
                     onResult(items, null)
                 }
-                .addOnFailureListener { error ->
-                    onResult(emptyList(), error.localizedMessage ?: "Firebase catalogue load failed")
-                }
-        }
-
-        if (auth.currentUser != null) {
-            readCatalogue()
-        } else {
-            auth.signInAnonymously()
-                .addOnSuccessListener { readCatalogue() }
-                .addOnFailureListener { error ->
-                    onResult(emptyList(), error.localizedMessage
-                        ?: "Firebase anonymous sign-in failed. Enable Anonymous sign-in in Firebase Authentication.")
-                }
-        }
+            .addOnFailureListener { error ->
+                onResult(emptyList(), error.localizedMessage ?: "Firebase catalogue load failed")
+            }
     }
 }
