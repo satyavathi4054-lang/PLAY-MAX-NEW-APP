@@ -59,6 +59,10 @@ private val movies = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    // Compose-observable state lets the Firebase callback safely update the catalogue.
+    private var remoteMovies by mutableStateOf<List<Movie>>(emptyList())
+    private var catalogueError by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.BLACK
