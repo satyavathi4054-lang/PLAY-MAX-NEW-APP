@@ -54,7 +54,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
-        FirebaseCatalog.load { items, error ->\n            remoteMovies = items\n            catalogueError = error\n        }\n        setContent { PlayMaxApp(remoteMovies, catalogueError) }
+        FirebaseCatalog.load { items, error ->
+            remoteMovies = items
+            catalogueError = error
+        }
+        setContent { PlayMaxApp(remoteMovies, catalogueError) }
     }
 }
 
@@ -63,7 +67,8 @@ fun PlayMaxApp(remoteMovies: List<Movie> = emptyList(), catalogueError: String? 
     val context = androidx.compose.ui.platform.LocalContext.current
     val host = context as? MainActivity
     var selectedTab by remember { mutableStateOf("Home") }
-    var selectedMovie by remember { mutableStateOf<Movie?>(null) }\n    val displayMovies = if (remoteMovies.isNotEmpty()) remoteMovies else movies
+    var selectedMovie by remember { mutableStateOf<Movie?>(null) }
+    val displayMovies = if (remoteMovies.isNotEmpty()) remoteMovies else movies
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = AppBg, surface = Panel, primary = Accent,
